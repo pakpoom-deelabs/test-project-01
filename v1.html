@@ -1,0 +1,1655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pulse — The Dashboard for Startup Teams</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy: #0a0f1e;
+    --navy-mid: #0d1630;
+    --navy-light: #131d3b;
+    --blue: #2563eb;
+    --blue-bright: #3b82f6;
+    --blue-glow: #60a5fa;
+    --accent: #06b6d4;
+    --white: #ffffff;
+    --gray-50: #f8fafc;
+    --gray-100: #f1f5f9;
+    --gray-200: #e2e8f0;
+    --gray-400: #94a3b8;
+    --gray-500: #64748b;
+    --gray-600: #475569;
+    --text: #1e293b;
+    --radius: 12px;
+    --radius-lg: 20px;
+    --shadow: 0 4px 24px rgba(37,99,235,0.12);
+    --shadow-lg: 0 20px 60px rgba(10,15,30,0.18);
+    --font: 'Inter', system-ui, -apple-system, sans-serif;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--font);
+    color: var(--text);
+    background: var(--white);
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* ─── NAV ─────────────────────────────────────────── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    background: rgba(10,15,30,0.92);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .nav-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 32px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .nav-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+  }
+  .nav-logo-icon {
+    width: 32px; height: 32px;
+    background: linear-gradient(135deg, var(--blue), var(--accent));
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .nav-logo-icon svg { width: 18px; height: 18px; }
+  .nav-logo-text {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--white);
+    letter-spacing: -0.3px;
+  }
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    list-style: none;
+  }
+  .nav-links a {
+    color: rgba(255,255,255,0.65);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--white); }
+  .nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.2s;
+    border: none;
+  }
+  .btn-ghost {
+    background: transparent;
+    color: rgba(255,255,255,0.7);
+    border: 1px solid rgba(255,255,255,0.15);
+  }
+  .btn-ghost:hover {
+    background: rgba(255,255,255,0.08);
+    color: var(--white);
+  }
+  .btn-primary {
+    background: var(--blue);
+    color: var(--white);
+    box-shadow: 0 0 24px rgba(37,99,235,0.4);
+  }
+  .btn-primary:hover {
+    background: #1d4ed8;
+    box-shadow: 0 0 32px rgba(37,99,235,0.6);
+    transform: translateY(-1px);
+  }
+  .btn-large {
+    padding: 14px 28px;
+    font-size: 15px;
+    border-radius: 10px;
+  }
+  .btn-white {
+    background: var(--white);
+    color: var(--navy);
+  }
+  .btn-white:hover {
+    background: var(--gray-100);
+    transform: translateY(-1px);
+  }
+  .btn-outline-white {
+    background: transparent;
+    color: var(--white);
+    border: 1.5px solid rgba(255,255,255,0.35);
+  }
+  .btn-outline-white:hover {
+    background: rgba(255,255,255,0.08);
+    border-color: rgba(255,255,255,0.6);
+  }
+
+  /* ─── HERO ────────────────────────────────────────── */
+  .hero {
+    background: var(--navy);
+    padding: 140px 32px 0;
+    min-height: 100vh;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .hero-glow-1 {
+    position: absolute;
+    top: -200px; left: 50%;
+    transform: translateX(-50%);
+    width: 900px; height: 600px;
+    background: radial-gradient(ellipse, rgba(37,99,235,0.25) 0%, transparent 70%);
+  }
+  .hero-glow-2 {
+    position: absolute;
+    top: 200px; right: -200px;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(6,182,212,0.12) 0%, transparent 70%);
+  }
+  .hero-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+    background-size: 60px 60px;
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 0%, transparent 100%);
+  }
+  .hero-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 2;
+  }
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    background: rgba(37,99,235,0.15);
+    border: 1px solid rgba(37,99,235,0.35);
+    border-radius: 100px;
+    color: var(--blue-glow);
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 28px;
+  }
+  .hero-badge-dot {
+    width: 6px; height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: pulse-dot 2s ease-in-out infinite;
+  }
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+  .hero-title {
+    font-size: clamp(42px, 6vw, 76px);
+    font-weight: 800;
+    color: var(--white);
+    line-height: 1.08;
+    letter-spacing: -2.5px;
+    margin-bottom: 24px;
+    max-width: 780px;
+  }
+  .hero-title-gradient {
+    background: linear-gradient(135deg, var(--blue-bright) 0%, var(--accent) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero-desc {
+    font-size: 18px;
+    color: rgba(255,255,255,0.55);
+    max-width: 520px;
+    line-height: 1.7;
+    margin-bottom: 40px;
+    font-weight: 400;
+  }
+  .hero-cta {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 64px;
+  }
+  .hero-cta-note {
+    font-size: 13px;
+    color: rgba(255,255,255,0.35);
+  }
+  .hero-cta-note span { color: rgba(255,255,255,0.55); }
+
+  /* Dashboard mockup */
+  .hero-dashboard {
+    position: relative;
+    margin: 0 auto;
+    max-width: 1100px;
+  }
+  .dashboard-frame {
+    background: #0d1630;
+    border-radius: 16px 16px 0 0;
+    border: 1px solid rgba(255,255,255,0.08);
+    border-bottom: none;
+    overflow: hidden;
+    box-shadow: 0 -20px 80px rgba(37,99,235,0.2), 0 0 0 1px rgba(255,255,255,0.04);
+  }
+  .dashboard-topbar {
+    background: #0a0f1e;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .db-dots {
+    display: flex;
+    gap: 6px;
+  }
+  .db-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+  }
+  .db-dot-r { background: #ff5f57; }
+  .db-dot-y { background: #febc2e; }
+  .db-dot-g { background: #28c840; }
+  .db-url {
+    flex: 1;
+    background: rgba(255,255,255,0.05);
+    border-radius: 6px;
+    padding: 5px 12px;
+    font-size: 12px;
+    color: rgba(255,255,255,0.3);
+    text-align: center;
+  }
+  .dashboard-body {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    min-height: 480px;
+  }
+  .db-sidebar {
+    background: #0a0f1e;
+    border-right: 1px solid rgba(255,255,255,0.06);
+    padding: 20px 0;
+  }
+  .db-sidebar-logo {
+    padding: 0 20px 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    margin-bottom: 12px;
+  }
+  .db-logo-icon {
+    width: 26px; height: 26px;
+    background: linear-gradient(135deg, var(--blue), var(--accent));
+    border-radius: 6px;
+  }
+  .db-logo-text { font-size: 14px; font-weight: 700; color: var(--white); }
+  .db-nav-item {
+    padding: 8px 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12.5px;
+    color: rgba(255,255,255,0.4);
+    cursor: pointer;
+    border-radius: 0;
+    margin: 1px 8px;
+    border-radius: 6px;
+    transition: all 0.15s;
+  }
+  .db-nav-item.active {
+    background: rgba(37,99,235,0.2);
+    color: var(--blue-glow);
+  }
+  .db-nav-icon {
+    width: 16px; height: 16px;
+    background: currentColor;
+    border-radius: 3px;
+    opacity: 0.6;
+    flex-shrink: 0;
+  }
+  .db-main {
+    padding: 24px;
+    background: var(--navy-mid);
+    overflow: hidden;
+  }
+  .db-header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+  .db-page-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--white);
+  }
+  .db-page-sub { font-size: 11px; color: rgba(255,255,255,0.35); }
+  .db-btn {
+    background: var(--blue);
+    color: var(--white);
+    border: none;
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .db-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .db-stat-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 10px;
+    padding: 14px;
+  }
+  .db-stat-label { font-size: 10.5px; color: rgba(255,255,255,0.35); margin-bottom: 6px; }
+  .db-stat-val { font-size: 20px; font-weight: 700; color: var(--white); letter-spacing: -0.5px; }
+  .db-stat-delta {
+    font-size: 10px;
+    font-weight: 600;
+    margin-top: 4px;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+  }
+  .db-stat-delta.up { color: #34d399; }
+  .db-stat-delta.down { color: #f87171; }
+  .db-charts {
+    display: grid;
+    grid-template-columns: 1fr 220px;
+    gap: 12px;
+  }
+  .db-chart-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 10px;
+    padding: 16px;
+    overflow: hidden;
+  }
+  .db-chart-title { font-size: 11px; font-weight: 600; color: rgba(255,255,255,0.6); margin-bottom: 12px; }
+  .db-chart-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 5px;
+    height: 100px;
+  }
+  .db-bar {
+    flex: 1;
+    border-radius: 3px 3px 0 0;
+    background: rgba(37,99,235,0.35);
+    transition: background 0.2s;
+  }
+  .db-bar.highlight { background: linear-gradient(to top, var(--blue), var(--accent)); }
+  .db-mini-list { display: flex; flex-direction: column; gap: 8px; }
+  .db-mini-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+  }
+  .db-mini-avatar {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--blue), var(--accent));
+    flex-shrink: 0;
+  }
+  .db-mini-info { flex: 1; }
+  .db-mini-name { color: rgba(255,255,255,0.7); font-weight: 500; }
+  .db-mini-role { color: rgba(255,255,255,0.3); font-size: 10px; }
+  .db-mini-badge {
+    font-size: 9.5px;
+    padding: 2px 7px;
+    border-radius: 100px;
+    font-weight: 600;
+  }
+  .db-mini-badge.active { background: rgba(52,211,153,0.15); color: #34d399; }
+  .db-mini-badge.idle { background: rgba(148,163,184,0.12); color: rgba(148,163,184,0.7); }
+
+  /* ─── LOGOS ───────────────────────────────────────── */
+  .logos-section {
+    background: var(--navy);
+    padding: 48px 32px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .logos-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .logos-label {
+    text-align: center;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.25);
+    margin-bottom: 32px;
+  }
+  .logos-grid {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 48px;
+    flex-wrap: wrap;
+  }
+  .logo-item {
+    font-size: 16px;
+    font-weight: 700;
+    color: rgba(255,255,255,0.2);
+    letter-spacing: -0.5px;
+    white-space: nowrap;
+  }
+
+  /* ─── STATS BAND ──────────────────────────────────── */
+  .stats-band {
+    background: var(--gray-50);
+    padding: 64px 32px;
+    border-bottom: 1px solid var(--gray-200);
+  }
+  .stats-band-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2px;
+  }
+  .stat-item {
+    text-align: center;
+    padding: 24px;
+  }
+  .stat-number {
+    font-size: 44px;
+    font-weight: 800;
+    letter-spacing: -2px;
+    color: var(--navy);
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+  .stat-number .accent { color: var(--blue); }
+  .stat-desc {
+    font-size: 14px;
+    color: var(--gray-500);
+    font-weight: 500;
+  }
+
+  /* ─── FEATURES ────────────────────────────────────── */
+  .features {
+    padding: 120px 32px;
+    background: var(--white);
+  }
+  .section-tag {
+    display: inline-block;
+    padding: 5px 14px;
+    background: rgba(37,99,235,0.08);
+    border: 1px solid rgba(37,99,235,0.2);
+    border-radius: 100px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: var(--blue);
+    margin-bottom: 16px;
+  }
+  .section-title {
+    font-size: clamp(28px, 4vw, 46px);
+    font-weight: 800;
+    color: var(--navy);
+    letter-spacing: -1.5px;
+    line-height: 1.12;
+    margin-bottom: 16px;
+  }
+  .section-desc {
+    font-size: 17px;
+    color: var(--gray-500);
+    max-width: 480px;
+    line-height: 1.65;
+  }
+  .features-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .features-header {
+    margin-bottom: 72px;
+    max-width: 600px;
+  }
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    background: var(--gray-200);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+  .feature-card {
+    background: var(--white);
+    padding: 40px;
+    transition: background 0.2s;
+  }
+  .feature-card:hover { background: var(--gray-50); }
+  .feature-icon {
+    width: 48px; height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 20px;
+    font-size: 22px;
+  }
+  .feature-icon-blue { background: rgba(37,99,235,0.1); }
+  .feature-icon-cyan { background: rgba(6,182,212,0.1); }
+  .feature-icon-violet { background: rgba(139,92,246,0.1); }
+  .feature-icon-green { background: rgba(52,211,153,0.1); }
+  .feature-icon-orange { background: rgba(251,146,60,0.1); }
+  .feature-icon-pink { background: rgba(236,72,153,0.1); }
+  .feature-name {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 10px;
+    letter-spacing: -0.3px;
+  }
+  .feature-text {
+    font-size: 14.5px;
+    color: var(--gray-500);
+    line-height: 1.65;
+  }
+
+  /* ─── WORKFLOW ────────────────────────────────────── */
+  .workflow {
+    padding: 120px 32px;
+    background: var(--navy);
+    position: relative;
+    overflow: hidden;
+  }
+  .workflow-glow {
+    position: absolute;
+    bottom: -200px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 800px; height: 400px;
+    background: radial-gradient(ellipse, rgba(37,99,235,0.2) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .workflow-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 2;
+  }
+  .workflow-header {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: start;
+    margin-bottom: 80px;
+  }
+  .workflow-header .section-tag { display: inline-block; }
+  .workflow-header .section-title { color: var(--white); }
+  .workflow-header .section-desc { color: rgba(255,255,255,0.45); max-width: 100%; }
+  .workflow-right {
+    padding-top: 8px;
+  }
+  .workflow-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .workflow-step {
+    display: flex;
+    gap: 20px;
+    position: relative;
+    padding-bottom: 32px;
+  }
+  .workflow-step:last-child { padding-bottom: 0; }
+  .workflow-step-left {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  .step-num {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: var(--blue);
+    color: var(--white);
+    font-size: 13px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 1;
+    box-shadow: 0 0 16px rgba(37,99,235,0.5);
+  }
+  .step-line {
+    flex: 1;
+    width: 2px;
+    background: linear-gradient(to bottom, rgba(37,99,235,0.4), rgba(37,99,235,0.1));
+    margin-top: 4px;
+  }
+  .workflow-step:last-child .step-line { display: none; }
+  .workflow-step-content { padding-top: 6px; }
+  .step-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--white);
+    margin-bottom: 6px;
+    letter-spacing: -0.3px;
+  }
+  .step-desc {
+    font-size: 14px;
+    color: rgba(255,255,255,0.4);
+    line-height: 1.6;
+  }
+  .workflow-preview {
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.08);
+    position: relative;
+  }
+  .workflow-preview img {
+    width: 100%;
+    display: block;
+    filter: brightness(0.7) saturate(1.2);
+  }
+  .workflow-preview-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(10,15,30,0.7) 0%, transparent 50%);
+  }
+
+  /* ─── TESTIMONIALS ────────────────────────────────── */
+  .testimonials {
+    padding: 120px 32px;
+    background: var(--gray-50);
+  }
+  .testimonials-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .testimonials-header {
+    text-align: center;
+    margin-bottom: 64px;
+  }
+  .testimonials-header .section-desc { margin: 0 auto; }
+  .testimonials-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+  .testi-card {
+    background: var(--white);
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-lg);
+    padding: 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    transition: box-shadow 0.2s, transform 0.2s;
+  }
+  .testi-card:hover {
+    box-shadow: var(--shadow);
+    transform: translateY(-2px);
+  }
+  .testi-stars {
+    display: flex;
+    gap: 3px;
+  }
+  .star { color: #f59e0b; font-size: 14px; }
+  .testi-quote {
+    font-size: 15px;
+    color: var(--text);
+    line-height: 1.7;
+    flex: 1;
+  }
+  .testi-author {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-top: 16px;
+    border-top: 1px solid var(--gray-100);
+  }
+  .testi-avatar {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+    background: var(--gray-200);
+  }
+  .testi-name {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--navy);
+  }
+  .testi-role {
+    font-size: 12px;
+    color: var(--gray-400);
+  }
+
+  /* ─── PRICING ─────────────────────────────────────── */
+  .pricing {
+    padding: 120px 32px;
+    background: var(--white);
+  }
+  .pricing-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  .pricing-header {
+    text-align: center;
+    margin-bottom: 64px;
+  }
+  .pricing-header .section-desc { margin: 0 auto; }
+  .pricing-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 24px;
+    font-size: 14px;
+    color: var(--gray-500);
+  }
+  .toggle-switch {
+    width: 44px; height: 24px;
+    background: var(--blue);
+    border-radius: 100px;
+    position: relative;
+    cursor: pointer;
+  }
+  .toggle-knob {
+    position: absolute;
+    top: 3px; right: 3px;
+    width: 18px; height: 18px;
+    background: white;
+    border-radius: 50%;
+    transition: right 0.2s;
+  }
+  .badge-save {
+    background: rgba(52,211,153,0.1);
+    color: #059669;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 100px;
+  }
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    align-items: stretch;
+  }
+  .price-card {
+    border-radius: var(--radius-lg);
+    padding: 36px;
+    border: 1.5px solid var(--gray-200);
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    transition: box-shadow 0.2s;
+  }
+  .price-card:hover { box-shadow: var(--shadow-lg); }
+  .price-card.featured {
+    background: var(--navy);
+    border-color: transparent;
+    position: relative;
+    box-shadow: 0 20px 60px rgba(10,15,30,0.2), 0 0 0 1px rgba(37,99,235,0.3);
+  }
+  .price-card.featured::before {
+    content: 'Most Popular';
+    position: absolute;
+    top: -12px; left: 50%;
+    transform: translateX(-50%);
+    background: linear-gradient(135deg, var(--blue), var(--accent));
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 14px;
+    border-radius: 100px;
+    white-space: nowrap;
+  }
+  .price-name {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: var(--gray-400);
+  }
+  .price-card.featured .price-name { color: rgba(255,255,255,0.5); }
+  .price-amount {
+    font-size: 48px;
+    font-weight: 800;
+    color: var(--navy);
+    letter-spacing: -2px;
+    line-height: 1;
+  }
+  .price-card.featured .price-amount { color: var(--white); }
+  .price-amount sup {
+    font-size: 22px;
+    font-weight: 700;
+    vertical-align: super;
+    letter-spacing: 0;
+  }
+  .price-amount sub {
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: 0;
+    color: var(--gray-400);
+  }
+  .price-card.featured .price-amount sub { color: rgba(255,255,255,0.4); }
+  .price-desc {
+    font-size: 14px;
+    color: var(--gray-500);
+    line-height: 1.6;
+    border-top: 1px solid var(--gray-100);
+    padding-top: 20px;
+    margin-top: -4px;
+  }
+  .price-card.featured .price-desc {
+    color: rgba(255,255,255,0.45);
+    border-color: rgba(255,255,255,0.08);
+  }
+  .price-features {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    flex: 1;
+  }
+  .price-feature {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 14px;
+    color: var(--text);
+  }
+  .price-card.featured .price-feature { color: rgba(255,255,255,0.7); }
+  .price-check {
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: rgba(37,99,235,0.1);
+    color: var(--blue);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .price-card.featured .price-check {
+    background: rgba(255,255,255,0.1);
+    color: var(--blue-glow);
+  }
+  .btn-price {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 13px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.2s;
+    border: 1.5px solid var(--gray-200);
+    color: var(--navy);
+    background: white;
+  }
+  .btn-price:hover { background: var(--gray-50); border-color: var(--gray-300); }
+  .btn-price-featured {
+    background: linear-gradient(135deg, var(--blue), #1d4ed8);
+    color: white;
+    border-color: transparent;
+    box-shadow: 0 4px 20px rgba(37,99,235,0.4);
+  }
+  .btn-price-featured:hover {
+    box-shadow: 0 8px 30px rgba(37,99,235,0.5);
+    transform: translateY(-1px);
+    background: linear-gradient(135deg, #3b82f6, var(--blue));
+  }
+
+  /* ─── CTA BANNER ──────────────────────────────────── */
+  .cta-banner {
+    padding: 100px 32px;
+    background: var(--navy);
+    position: relative;
+    overflow: hidden;
+  }
+  .cta-banner-glow {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 60% 80% at 50% 50%, rgba(37,99,235,0.2) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .cta-banner-inner {
+    max-width: 700px;
+    margin: 0 auto;
+    text-align: center;
+    position: relative;
+    z-index: 2;
+  }
+  .cta-banner-title {
+    font-size: clamp(32px, 4vw, 52px);
+    font-weight: 800;
+    color: var(--white);
+    letter-spacing: -2px;
+    line-height: 1.1;
+    margin-bottom: 20px;
+  }
+  .cta-banner-desc {
+    font-size: 17px;
+    color: rgba(255,255,255,0.5);
+    margin-bottom: 40px;
+    line-height: 1.65;
+  }
+  .cta-banner-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .cta-note {
+    font-size: 13px;
+    color: rgba(255,255,255,0.3);
+    margin-top: 20px;
+  }
+
+  /* ─── FOOTER ──────────────────────────────────────── */
+  footer {
+    background: #050810;
+    padding: 60px 32px 32px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+  .footer-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .footer-top {
+    display: grid;
+    grid-template-columns: 240px repeat(4, 1fr);
+    gap: 48px;
+    margin-bottom: 48px;
+  }
+  .footer-brand { }
+  .footer-logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .footer-logo-icon {
+    width: 28px; height: 28px;
+    background: linear-gradient(135deg, var(--blue), var(--accent));
+    border-radius: 7px;
+  }
+  .footer-logo-text {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--white);
+  }
+  .footer-tagline {
+    font-size: 13px;
+    color: rgba(255,255,255,0.3);
+    line-height: 1.6;
+    margin-bottom: 20px;
+  }
+  .footer-col-title {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.35);
+    margin-bottom: 16px;
+  }
+  .footer-col-links {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .footer-col-links a {
+    color: rgba(255,255,255,0.45);
+    text-decoration: none;
+    font-size: 13.5px;
+    transition: color 0.2s;
+  }
+  .footer-col-links a:hover { color: rgba(255,255,255,0.8); }
+  .footer-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 24px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    font-size: 13px;
+    color: rgba(255,255,255,0.25);
+  }
+
+  /* ─── ANIMATIONS ──────────────────────────────────── */
+  .fade-in {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .fade-in.visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  @media (max-width: 1024px) {
+    .features-grid { grid-template-columns: repeat(2, 1fr); }
+    .dashboard-body { grid-template-columns: 1fr; }
+    .db-sidebar { display: none; }
+    .db-stats { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 768px) {
+    .nav-links { display: none; }
+    .hero { padding: 120px 20px 0; }
+    .features-grid, .testimonials-grid, .pricing-grid { grid-template-columns: 1fr; }
+    .stats-band-inner { grid-template-columns: repeat(2, 1fr); }
+    .workflow-header { grid-template-columns: 1fr; gap: 40px; }
+    .footer-top { grid-template-columns: 1fr 1fr; }
+    .footer-bottom { flex-direction: column; gap: 12px; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ─── NAV ─────────────────────────────────────────── -->
+<nav>
+  <div class="nav-inner">
+    <a href="#" class="nav-logo">
+      <div class="nav-logo-icon">
+        <svg viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="1" y="9" width="4" height="8" rx="1.5" fill="white" opacity="0.7"/>
+          <rect x="7" y="5" width="4" height="12" rx="1.5" fill="white"/>
+          <rect x="13" y="1" width="4" height="16" rx="1.5" fill="white" opacity="0.85"/>
+        </svg>
+      </div>
+      <span class="nav-logo-text">Pulse</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#features">Features</a></li>
+      <li><a href="#workflow">How it works</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+      <li><a href="#">Changelog</a></li>
+      <li><a href="#">Docs</a></li>
+    </ul>
+    <div class="nav-actions">
+      <a href="#" class="btn btn-ghost">Sign in</a>
+      <a href="#" class="btn btn-primary">Start free trial</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ─── HERO ─────────────────────────────────────────── -->
+<section class="hero">
+  <div class="hero-bg">
+    <div class="hero-glow-1"></div>
+    <div class="hero-glow-2"></div>
+    <div class="hero-grid"></div>
+  </div>
+  <div class="hero-inner">
+    <div class="hero-badge">
+      <div class="hero-badge-dot"></div>
+      Trusted by 4,200+ startup teams
+    </div>
+    <h1 class="hero-title">
+      The dashboard your<br>
+      team actually<br>
+      <span class="hero-title-gradient">ships with.</span>
+    </h1>
+    <p class="hero-desc">
+      Pulse brings metrics, tasks, and team activity into one clean command center — so nothing falls through the cracks.
+    </p>
+    <div class="hero-cta">
+      <a href="#" class="btn btn-primary btn-large">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M8 1L15 8L8 15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M1 8H15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        Start for free
+      </a>
+      <a href="#" class="btn btn-outline-white btn-large">Watch demo</a>
+      <span class="hero-cta-note">No credit card required. <span>14-day free trial.</span></span>
+    </div>
+
+    <!-- Dashboard mockup -->
+    <div class="hero-dashboard fade-in">
+      <div class="dashboard-frame">
+        <div class="dashboard-topbar">
+          <div class="db-dots">
+            <div class="db-dot db-dot-r"></div>
+            <div class="db-dot db-dot-y"></div>
+            <div class="db-dot db-dot-g"></div>
+          </div>
+          <div class="db-url">app.usepulse.io/dashboard</div>
+        </div>
+        <div class="dashboard-body">
+          <div class="db-sidebar">
+            <div class="db-sidebar-logo">
+              <div class="db-logo-icon"></div>
+              <div class="db-logo-text">Pulse</div>
+            </div>
+            <div class="db-nav-item active">
+              <div class="db-nav-icon"></div> Overview
+            </div>
+            <div class="db-nav-item">
+              <div class="db-nav-icon"></div> Analytics
+            </div>
+            <div class="db-nav-item">
+              <div class="db-nav-icon"></div> Projects
+            </div>
+            <div class="db-nav-item">
+              <div class="db-nav-icon"></div> Team
+            </div>
+            <div class="db-nav-item">
+              <div class="db-nav-icon"></div> Reports
+            </div>
+            <div class="db-nav-item">
+              <div class="db-nav-icon"></div> Settings
+            </div>
+          </div>
+          <div class="db-main">
+            <div class="db-header-row">
+              <div>
+                <div class="db-page-title">Good morning, Sarah ✦</div>
+                <div class="db-page-sub">Here's what's happening today</div>
+              </div>
+              <button class="db-btn">+ New Report</button>
+            </div>
+            <div class="db-stats">
+              <div class="db-stat-card">
+                <div class="db-stat-label">Monthly Revenue</div>
+                <div class="db-stat-val">$84.2K</div>
+                <div class="db-stat-delta up">▲ 12.4% vs last month</div>
+              </div>
+              <div class="db-stat-card">
+                <div class="db-stat-label">Active Users</div>
+                <div class="db-stat-val">3,847</div>
+                <div class="db-stat-delta up">▲ 8.1% vs last month</div>
+              </div>
+              <div class="db-stat-card">
+                <div class="db-stat-label">Churn Rate</div>
+                <div class="db-stat-val">1.8%</div>
+                <div class="db-stat-delta down">▼ 0.3% improvement</div>
+              </div>
+              <div class="db-stat-card">
+                <div class="db-stat-label">NPS Score</div>
+                <div class="db-stat-val">68</div>
+                <div class="db-stat-delta up">▲ +5 this quarter</div>
+              </div>
+            </div>
+            <div class="db-charts">
+              <div class="db-chart-card">
+                <div class="db-chart-title">REVENUE OVER TIME</div>
+                <div class="db-chart-bars" id="chartBars"></div>
+              </div>
+              <div class="db-chart-card">
+                <div class="db-chart-title">TEAM ACTIVITY</div>
+                <div class="db-mini-list">
+                  <div class="db-mini-row">
+                    <div class="db-mini-avatar"></div>
+                    <div class="db-mini-info">
+                      <div class="db-mini-name">Alex Kim</div>
+                      <div class="db-mini-role">Engineering</div>
+                    </div>
+                    <div class="db-mini-badge active">Active</div>
+                  </div>
+                  <div class="db-mini-row">
+                    <div class="db-mini-avatar" style="background:linear-gradient(135deg,#8b5cf6,#ec4899)"></div>
+                    <div class="db-mini-info">
+                      <div class="db-mini-name">Priya R.</div>
+                      <div class="db-mini-role">Design</div>
+                    </div>
+                    <div class="db-mini-badge active">Active</div>
+                  </div>
+                  <div class="db-mini-row">
+                    <div class="db-mini-avatar" style="background:linear-gradient(135deg,#f59e0b,#ef4444)"></div>
+                    <div class="db-mini-info">
+                      <div class="db-mini-name">Marcus L.</div>
+                      <div class="db-mini-role">Product</div>
+                    </div>
+                    <div class="db-mini-badge idle">Away</div>
+                  </div>
+                  <div class="db-mini-row">
+                    <div class="db-mini-avatar" style="background:linear-gradient(135deg,#34d399,#06b6d4)"></div>
+                    <div class="db-mini-info">
+                      <div class="db-mini-name">Jenna T.</div>
+                      <div class="db-mini-role">Marketing</div>
+                    </div>
+                    <div class="db-mini-badge active">Active</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── LOGOS ─────────────────────────────────────────── -->
+<section class="logos-section">
+  <div class="logos-inner">
+    <div class="logos-label">Trusted by teams at</div>
+    <div class="logos-grid">
+      <div class="logo-item">Finboard</div>
+      <div class="logo-item">Draftly</div>
+      <div class="logo-item">Oaken</div>
+      <div class="logo-item">Meridian</div>
+      <div class="logo-item">Syncwell</div>
+      <div class="logo-item">Helix AI</div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── STATS BAND ─────────────────────────────────────── -->
+<section class="stats-band">
+  <div class="stats-band-inner">
+    <div class="stat-item fade-in">
+      <div class="stat-number">4<span class="accent">.</span>2K<span class="accent">+</span></div>
+      <div class="stat-desc">Teams shipped faster</div>
+    </div>
+    <div class="stat-item fade-in">
+      <div class="stat-number">98<span class="accent">%</span></div>
+      <div class="stat-desc">Customer satisfaction</div>
+    </div>
+    <div class="stat-item fade-in">
+      <div class="stat-number">2<span class="accent">.</span>4M</div>
+      <div class="stat-desc">Reports generated</div>
+    </div>
+    <div class="stat-item fade-in">
+      <div class="stat-number">3<span class="accent">x</span></div>
+      <div class="stat-desc">Faster decision-making</div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── FEATURES ──────────────────────────────────────── -->
+<section class="features" id="features">
+  <div class="features-inner">
+    <div class="features-header fade-in">
+      <div class="section-tag">Features</div>
+      <h2 class="section-title">Everything your<br>team needs to move fast</h2>
+      <p class="section-desc">From real-time analytics to intelligent alerts, Pulse keeps your whole team aligned without the noise.</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card fade-in">
+        <div class="feature-icon feature-icon-blue">📊</div>
+        <div class="feature-name">Live Analytics</div>
+        <p class="feature-text">Real-time metrics with customizable charts and drill-down views. Know what's happening before standups start.</p>
+      </div>
+      <div class="feature-card fade-in">
+        <div class="feature-icon feature-icon-cyan">⚡</div>
+        <div class="feature-name">Smart Alerts</div>
+        <p class="feature-text">Threshold-based alerts that fire when it matters. Slack, email, or in-app — your choice, no spam.</p>
+      </div>
+      <div class="feature-card fade-in">
+        <div class="feature-icon feature-icon-violet">🧩</div>
+        <div class="feature-name">100+ Integrations</div>
+        <p class="feature-text">Connect Stripe, GitHub, Linear, Notion, Mixpanel, and more in two clicks. Your data, unified.</p>
+      </div>
+      <div class="feature-card fade-in">
+        <div class="feature-icon feature-icon-green">✅</div>
+        <div class="feature-name">Goal Tracking</div>
+        <p class="feature-text">Set OKRs and KPIs, assign ownership, track weekly progress. No spreadsheets required.</p>
+      </div>
+      <div class="feature-card fade-in">
+        <div class="feature-icon feature-icon-orange">👥</div>
+        <div class="feature-name">Team Visibility</div>
+        <p class="feature-text">See who's working on what, surface blockers early, and keep everyone accountable in real time.</p>
+      </div>
+      <div class="feature-card fade-in">
+        <div class="feature-icon feature-icon-pink">📄</div>
+        <div class="feature-name">Auto Reports</div>
+        <p class="feature-text">Schedule weekly digests and board-ready reports. Pulse writes the narrative, you take the credit.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── WORKFLOW ───────────────────────────────────────── -->
+<section class="workflow" id="workflow">
+  <div class="workflow-glow"></div>
+  <div class="workflow-inner">
+    <div class="workflow-header fade-in">
+      <div>
+        <div class="section-tag">How it works</div>
+        <h2 class="section-title">Up and running in under 5 minutes</h2>
+        <p class="section-desc">No engineers needed. Connect your tools, set your goals, and watch Pulse bring it all together.</p>
+        <br>
+        <a href="#" class="btn btn-primary btn-large" style="display:inline-flex;margin-top:8px;">Get started free →</a>
+      </div>
+      <div class="workflow-right">
+        <div class="workflow-steps">
+          <div class="workflow-step">
+            <div class="workflow-step-left">
+              <div class="step-num">1</div>
+              <div class="step-line"></div>
+            </div>
+            <div class="workflow-step-content">
+              <div class="step-title">Connect your stack</div>
+              <p class="step-desc">One-click integrations with Stripe, GitHub, Jira, Salesforce, and 97 more tools your team already uses.</p>
+            </div>
+          </div>
+          <div class="workflow-step">
+            <div class="workflow-step-left">
+              <div class="step-num">2</div>
+              <div class="step-line"></div>
+            </div>
+            <div class="workflow-step-content">
+              <div class="step-title">Define what matters</div>
+              <p class="step-desc">Set your KPIs, assign owners, and pick your alert thresholds. Pulse adapts to how your team thinks.</p>
+            </div>
+          </div>
+          <div class="workflow-step">
+            <div class="workflow-step-left">
+              <div class="step-num">3</div>
+              <div class="step-line"></div>
+            </div>
+            <div class="workflow-step-content">
+              <div class="step-title">Invite your team</div>
+              <p class="step-desc">Role-based access, granular permissions, and SSO mean everyone sees exactly what they need to.</p>
+            </div>
+          </div>
+          <div class="workflow-step">
+            <div class="workflow-step-left">
+              <div class="step-num">4</div>
+            </div>
+            <div class="workflow-step-content">
+              <div class="step-title">Ship with clarity</div>
+              <p class="step-desc">Wake up every morning knowing where things stand. No more "wait, what's our churn?" in all-hands.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="workflow-preview fade-in">
+      <img src="https://picsum.photos/seed/analytics-dashboard-team/1100/420" alt="Pulse dashboard overview" loading="lazy">
+      <div class="workflow-preview-overlay"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── TESTIMONIALS ───────────────────────────────────── -->
+<section class="testimonials">
+  <div class="testimonials-inner">
+    <div class="testimonials-header fade-in">
+      <div class="section-tag">Testimonials</div>
+      <h2 class="section-title">Teams that switched to Pulse</h2>
+      <p class="section-desc">Don't take our word for it. Here's what startup founders and operators say after 30 days.</p>
+    </div>
+    <div class="testimonials-grid">
+      <div class="testi-card fade-in">
+        <div class="testi-stars">
+          <span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span>
+        </div>
+        <p class="testi-quote">"We replaced four different tools with Pulse. Our Monday standup went from 40 minutes of confusion to a 10-minute focused call. I wish we had this earlier."</p>
+        <div class="testi-author">
+          <img src="https://picsum.photos/seed/ceo-woman-startup/40/40" class="testi-avatar" alt="Sarah">
+          <div>
+            <div class="testi-name">Sarah Chen</div>
+            <div class="testi-role">CEO, Finboard</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card fade-in">
+        <div class="testi-stars">
+          <span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span>
+        </div>
+        <p class="testi-quote">"As a head of product, I live in Pulse. The OKR tracking alone saves me 3 hours a week of chasing engineers for status updates."</p>
+        <div class="testi-author">
+          <img src="https://picsum.photos/seed/product-manager-male/40/40" class="testi-avatar" alt="Jordan">
+          <div>
+            <div class="testi-name">Jordan Malik</div>
+            <div class="testi-role">Head of Product, Draftly</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card fade-in">
+        <div class="testi-stars">
+          <span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span>
+        </div>
+        <p class="testi-quote">"We raised our Series A with Pulse screenshots in our deck. Investors love seeing real-time traction data that's actually organized and readable."</p>
+        <div class="testi-author">
+          <img src="https://picsum.photos/seed/founder-diverse-tech/40/40" class="testi-avatar" alt="Amara">
+          <div>
+            <div class="testi-name">Amara Osei</div>
+            <div class="testi-role">Co-founder, Helix AI</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── PRICING ────────────────────────────────────────── -->
+<section class="pricing" id="pricing">
+  <div class="pricing-inner">
+    <div class="pricing-header fade-in">
+      <div class="section-tag">Pricing</div>
+      <h2 class="section-title">Simple, team-based pricing</h2>
+      <p class="section-desc">Start free, scale when your team needs to. No per-seat surprises.</p>
+      <div class="pricing-toggle">
+        Monthly
+        <div class="toggle-switch" id="pricingToggle">
+          <div class="toggle-knob" id="toggleKnob"></div>
+        </div>
+        Annual <span class="badge-save">Save 20%</span>
+      </div>
+    </div>
+    <div class="pricing-grid">
+      <div class="price-card fade-in">
+        <div class="price-name">Starter</div>
+        <div class="price-amount"><sup>$</sup>0<sub>/mo</sub></div>
+        <p class="price-desc">Perfect for solo founders and tiny teams getting started with metrics.</p>
+        <ul class="price-features">
+          <li class="price-feature"><div class="price-check">✓</div> Up to 3 team members</li>
+          <li class="price-feature"><div class="price-check">✓</div> 5 integrations</li>
+          <li class="price-feature"><div class="price-check">✓</div> 30-day data history</li>
+          <li class="price-feature"><div class="price-check">✓</div> Basic dashboards</li>
+          <li class="price-feature"><div class="price-check">✓</div> Email support</li>
+        </ul>
+        <a href="#" class="btn-price">Get started free</a>
+      </div>
+      <div class="price-card featured fade-in">
+        <div class="price-name">Growth</div>
+        <div class="price-amount"><sup>$</sup><span id="growthPrice">49</span><sub>/mo</sub></div>
+        <p class="price-desc">Everything a growing startup needs to stay aligned and ship faster.</p>
+        <ul class="price-features">
+          <li class="price-feature"><div class="price-check">✓</div> Up to 20 team members</li>
+          <li class="price-feature"><div class="price-check">✓</div> Unlimited integrations</li>
+          <li class="price-feature"><div class="price-check">✓</div> 1-year data history</li>
+          <li class="price-feature"><div class="price-check">✓</div> OKR & goal tracking</li>
+          <li class="price-feature"><div class="price-check">✓</div> Smart alerts</li>
+          <li class="price-feature"><div class="price-check">✓</div> Priority support</li>
+        </ul>
+        <a href="#" class="btn-price btn-price-featured">Start 14-day trial</a>
+      </div>
+      <div class="price-card fade-in">
+        <div class="price-name">Scale</div>
+        <div class="price-amount"><sup>$</sup><span id="scalePrice">149</span><sub>/mo</sub></div>
+        <p class="price-desc">Advanced reporting, SSO, and white-glove onboarding for larger teams.</p>
+        <ul class="price-features">
+          <li class="price-feature"><div class="price-check">✓</div> Unlimited members</li>
+          <li class="price-feature"><div class="price-check">✓</div> Custom integrations</li>
+          <li class="price-feature"><div class="price-check">✓</div> Unlimited history</li>
+          <li class="price-feature"><div class="price-check">✓</div> SSO & SAML</li>
+          <li class="price-feature"><div class="price-check">✓</div> Auto-generated reports</li>
+          <li class="price-feature"><div class="price-check">✓</div> Dedicated CSM</li>
+        </ul>
+        <a href="#" class="btn-price">Talk to sales</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── CTA BANNER ────────────────────────────────────── -->
+<section class="cta-banner">
+  <div class="cta-banner-glow"></div>
+  <div class="cta-banner-inner fade-in">
+    <h2 class="cta-banner-title">Your team deserves<br>better than spreadsheets.</h2>
+    <p class="cta-banner-desc">Join 4,200+ startup teams who use Pulse to move faster, stay aligned, and actually know their numbers.</p>
+    <div class="cta-banner-actions">
+      <a href="#" class="btn btn-white btn-large">Start for free — no card needed</a>
+      <a href="#" class="btn btn-outline-white btn-large">Schedule a demo</a>
+    </div>
+    <div class="cta-note">Setup takes less than 5 minutes · 14-day free trial on all plans</div>
+  </div>
+</section>
+
+<!-- ─── FOOTER ────────────────────────────────────────── -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <div class="footer-logo">
+          <div class="footer-logo-icon"></div>
+          <div class="footer-logo-text">Pulse</div>
+        </div>
+        <p class="footer-tagline">The dashboard for startup teams who want fewer meetings and faster decisions.</p>
+      </div>
+      <div>
+        <div class="footer-col-title">Product</div>
+        <ul class="footer-col-links">
+          <li><a href="#">Features</a></li>
+          <li><a href="#">Integrations</a></li>
+          <li><a href="#">Pricing</a></li>
+          <li><a href="#">Changelog</a></li>
+          <li><a href="#">Roadmap</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Resources</div>
+        <ul class="footer-col-links">
+          <li><a href="#">Documentation</a></li>
+          <li><a href="#">API Reference</a></li>
+          <li><a href="#">Blog</a></li>
+          <li><a href="#">Community</a></li>
+          <li><a href="#">Status</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Company</div>
+        <ul class="footer-col-links">
+          <li><a href="#">About</a></li>
+          <li><a href="#">Careers</a></li>
+          <li><a href="#">Press</a></li>
+          <li><a href="#">Contact</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Legal</div>
+        <ul class="footer-col-links">
+          <li><a href="#">Privacy Policy</a></li>
+          <li><a href="#">Terms of Service</a></li>
+          <li><a href="#">Security</a></li>
+          <li><a href="#">Cookie Policy</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2025 Pulse, Inc. All rights reserved.</span>
+      <span>Built for the teams that build the future.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // ─── Generate dashboard chart bars ───────────────────
+  const chartBars = document.getElementById('chartBars');
+  const barHeights = [35, 48, 42, 60, 55, 70, 58, 75, 68, 82, 72, 90, 78, 95, 85, 100, 88];
+  barHeights.forEach((h, i) => {
+    const bar = document.createElement('div');
+    bar.className = 'db-bar' + (i === barHeights.length - 1 ? ' highlight' : '');
+    bar.style.height = h + '%';
+    chartBars.appendChild(bar);
+  });
+
+  // ─── Intersection observer for fade-in ───────────────
+  const fadeEls = document.querySelectorAll('.fade-in');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), i * 60);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  fadeEls.forEach(el => observer.observe(el));
+
+  // ─── Pricing toggle ───────────────────────────────────
+  let isAnnual = false;
+  const toggle = document.getElementById('pricingToggle');
+  const knob = document.getElementById('toggleKnob');
+  const growthPrice = document.getElementById('growthPrice');
+  const scalePrice = document.getElementById('scalePrice');
+
+  toggle.addEventListener('click', () => {
+    isAnnual = !isAnnual;
+    knob.style.right = isAnnual ? '3px' : '22px';
+    knob.style.left = isAnnual ? 'auto' : '3px';
+    toggle.style.background = isAnnual ? '#2563eb' : '#94a3b8';
+    growthPrice.textContent = isAnnual ? '39' : '49';
+    scalePrice.textContent = isAnnual ? '119' : '149';
+  });
+  knob.style.left = '3px';
+  knob.style.right = 'auto';
+  toggle.style.background = '#94a3b8';
+
+  // ─── Smooth nav scroll ────────────────────────────────
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      const id = a.getAttribute('href').slice(1);
+      if (!id) return;
+      const el = document.getElementById(id);
+      if (el) {
+        e.preventDefault();
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  });
+</script>
+</body>
+</html>
